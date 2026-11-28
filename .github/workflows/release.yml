@@ -1,0 +1,84 @@
+# Compila Busca la Llave en Windows y lo publica en Releases como v1.0.
+# Se ejecuta en cada push a main (o master) y también a mano desde la pestaña Actions.
+name: compilar y publicar
+
+on:
+  push:
+    branches: [main, master]
+    paths-ignore:
+      - '**.md'
+      - '.gitignore'
+  workflow_dispatch:
+
+permissions:
+  contents: write          # para mover la etiqueta y publicar el release
+
+concurrency:
+  group: release-v1.0      # nunca dos publicaciones al mismo tiempo
+  cancel-in-progress: false
+
+env:
+  VERSION: v1.0
+  TITULO: Busca la Llave 1.0
+
+jobs:
+  compilar:
+    runs-on: windows-latest
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Instalar gcc (MSYS2 UCRT64, el mismo toolchain que en local)
+        id: msys2
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: false
+          install: mingw-w64-ucrt-x86_64-gcc
+
+      - name: Poner gcc y windres en el PATH
+        shell: pwsh
+        run: Add-Content $env:GITHUB_PATH "${{ steps.msys2.outputs.msys2-location }}\ucrt64\bin"
+
+      - name: Compilar con build.bat
+        shell: cmd
+        run: |
+          gcc --version
+          call .\build.bat
+          if errorlevel 1 exit /b 1
+          if not exist BuscaLaLlave.exe exit /b 1
+
+      - name: Guardar el .exe como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: BuscaLaLlave
+          path: BuscaLaLlave.exe
+
+      - name: Publicar en Releases
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cat > notas.md <<'EOF'
+          App de Windows 10/11 para practicar la búsqueda de archivos con el Explorador: 10 niveles, de una carpeta básica a la Papelera de reciclaje.
+
+          **Cómo usarla:** descarga **BuscaLaLlave.exe** y ábrelo con doble clic. No necesita instalación.
+
+          - **Modo maestro:** dentro de la app presiona **Ctrl+Shift+M** para verificar el código de la pantalla final.
+          - Si aparece "Windows protegió tu PC", elige **Más información → Ejecutar de todas formas** (el archivo no está firmado).
+          - Requiere Windows de 64 bits.
+          EOF
+          echo "" >> notas.md
+          echo "Compilado automáticamente desde el commit ${GITHUB_SHA::7}." >> notas.md
+
+          # La etiqueta v1.0 siempre apunta a la última versión compilada
+          git tag -f "$VERSION"
+          git push -f origin "refs/tags/$VERSION"
+
+          if gh release view "$VERSION" > /dev/null 2>&1; then
+            gh release upload "$VERSION" BuscaLaLlave.exe --clobber
+            gh release edit "$VERSION" --title "$TITULO" --notes-file notas.md --latest
+          else
+            gh release create "$VERSION" BuscaLaLlave.exe --title "$TITULO" --notes-file notas.md --latest
+          fi

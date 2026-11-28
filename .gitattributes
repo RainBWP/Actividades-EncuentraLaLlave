@@ -1,0 +1,11 @@
+# Texto con saltos de línea normalizados en el repo
+* text=auto
+
+# cmd.exe falla con .bat que solo tienen LF: siempre CRLF al descargar
+*.bat text eol=crlf
+
+# Binarios
+*.ttf   binary
+*.woff2 binary
+*.ico   binary
+*.exe   binary

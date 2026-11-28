@@ -2,6 +2,10 @@
 
 App de Windows para practicar la búsqueda de archivos con el Explorador. En cada uno de los 10 niveles la app esconde un `.txt` con una llave; el alumno lo encuentra y lo entrega arrastrándolo, pegándolo con Ctrl+V o escribiendo la llave.
 
+## Descargar
+
+La versión lista para usar está en **Releases** (`BuscaLaLlave.exe`). GitHub la compila sola con cada push a `main` ([.github/workflows/release.yml](.github/workflows/release.yml)) y la publica como **v1.0**. También se puede lanzar a mano desde la pestaña **Actions** → "compilar y publicar" → **Run workflow**.
+
 ## Compilar
 
 1. Instala gcc (MinGW-w64):
