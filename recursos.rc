@@ -1,0 +1,59 @@
+/* recursos.rc - Ícono, manifiesto, versión, ventana del modo maestro y fuentes */
+#pragma code_page(65001)
+#include <winresrc.h>
+#include "recursos.h"
+
+/* Manifiesto: estilos visuales (comctl32 v6), DPI por monitor y asInvoker */
+1 24 "app.manifest"
+
+IDI_APP ICON "llave.ico"
+
+1 VERSIONINFO
+FILEVERSION     1,0,0,0
+PRODUCTVERSION  1,0,0,0
+FILEFLAGSMASK   0x3fL
+FILEFLAGS       0x0L
+FILEOS          0x40004L
+FILETYPE        0x1L
+FILESUBTYPE     0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "080a04b0"
+        BEGIN
+            VALUE "FileDescription",  "Busca la Llave"
+            VALUE "FileVersion",      "1.0.0.0"
+            VALUE "InternalName",     "BuscaLaLlave"
+            VALUE "OriginalFilename", "BuscaLaLlave.exe"
+            VALUE "ProductName",      "Busca la Llave"
+            VALUE "ProductVersion",   "1.0.0.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x080a, 1200
+    END
+END
+
+/* Ventana del modo maestro (Ctrl+Shift+M). Colores, fuentes y botones RainBW se aplican en main.c */
+IDD_MAESTRO DIALOGEX 0, 0, 268, 204
+STYLE DS_MODALFRAME | DS_CENTER | DS_SETFONT | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "modo maestro · verificar código"
+FONT 10, "Segoe UI", 400, 0, 0x1
+BEGIN
+    LTEXT           "escribe los datos que aparecen en la pantalla final del alumno.", -1, 12, 10, 244, 20
+    LTEXT           "nombre:", -1, 12, 38, 64, 10
+    EDITTEXT        IDC_M_NOMBRE, 84, 36, 172, 14, ES_AUTOHSCROLL | WS_TABSTOP
+    LTEXT           "calificación (0-10):", -1, 12, 58, 70, 10
+    EDITTEXT        IDC_M_CALIF, 84, 56, 40, 14, ES_NUMBER | WS_TABSTOP
+    LTEXT           "fecha:", -1, 12, 78, 64, 10
+    CONTROL         "", IDC_M_FECHA, "SysDateTimePick32", WS_TABSTOP, 84, 76, 110, 14
+    LTEXT           "código:", -1, 12, 98, 64, 10
+    EDITTEXT        IDC_M_CODIGO, 84, 96, 70, 14, ES_UPPERCASE | ES_AUTOHSCROLL | WS_TABSTOP
+    CONTROL         "verificar", IDOK, "Button", BS_OWNERDRAW | WS_TABSTOP, 82, 120, 84, 26
+    CONTROL         "cerrar", IDCANCEL, "Button", BS_OWNERDRAW | WS_TABSTOP, 172, 120, 84, 26
+    LTEXT           "", IDC_M_RESULTADO, 12, 156, 244, 40
+END
+
+/* Fuentes opcionales: build.bat genera este archivo (vacío si no hay fonts/SofiaSans*.ttf) */
+#include "fuentes_gen.rc"

@@ -1,0 +1,19 @@
+# Compilación (build.bat los vuelve a generar)
+*.exe
+*.o
+fuentes_gen.rc
+
+# Configuración local de Claude Code
+.claude/settings.local.json
+
+# Python (fonts/convertir.py)
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Editores y sistema
+.vscode/
+*.code-workspace
+Thumbs.db
+desktop.ini
